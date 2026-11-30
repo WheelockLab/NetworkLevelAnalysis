@@ -2,6 +2,10 @@ function checkHeadMotion(fig, input_struct, motion, remove_index)
     
     network_atlas = input_struct.net_atlas;
     functional_connectivity = input_struct.func_conn;
+    if (any(isnan(functional_connectivity.v(:)))) || (any(find(functional_connectivity.v == 0)))
+        msgbox("Functional Connectivity contains zeros or NaNs. Please correct this and try again")
+        return
+    end
     if remove_index ~= 0
         [new_netatlas, functional_connectivity] = nla.removeNetworks(input_struct.net_atlas, input_struct.net_atlas.nets(remove_index).name, strcat(input_struct.net_atlas.name, '_-', input_struct.net_atlas.nets(remove_index).name), input_struct.func_conn);
         network_atlas = nla.NetworkAtlas(new_netatlas);
