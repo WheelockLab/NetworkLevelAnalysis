@@ -6,17 +6,16 @@ function checkNormalityWithKS(fig, input_struct, test_pool, remove_index)
     prog.Value = 0.02;
     
     prog.Value = 0.25;
-    edge_test_result = test_pool.runEdgeTest(input_struct);
 
     prog.Value = 0.5;
-    ks_result = runKolmogorovSmirnovTest(input_struct, edge_test_result, remove_index);
+    ks_result = runKolmogorovSmirnovTest(input_struct, remove_index);
 
     prog.Value = 0.75;
     qcKSOutput(ks_result.p, input_struct, remove_index)
 
 end
 
-function ks_result = runKolmogorovSmirnovTest(input_struct, edge_result, remove_index)
+function ks_result = runKolmogorovSmirnovTest(input_struct, remove_index)
     import nla.TriMatrix nla.TriMatrixDiag
 
     network_atlas = input_struct.net_atlas;
@@ -32,9 +31,9 @@ function ks_result = runKolmogorovSmirnovTest(input_struct, edge_result, remove_
 
     for network1 = 1:number_of_networks
         for network2 = 1:network1
-            network_rho = edge_result.coeff.get(network_atlas.nets(network1).indexes,...
+            network_data = input_struct.func_conn.get(network_atlas.nets(network1).indexes,...
                 network_atlas.nets(network2).indexes);
-            [~, p, ks] = kstest(network_rho);
+            [~, p, ks] = kstest(network_data);
             ks_result.p.set(network1, network2, p);
             ks_result.ks.set(network1, network2, ks);
         end
