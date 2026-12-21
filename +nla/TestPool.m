@@ -46,6 +46,7 @@ classdef TestPool < nla.DeepCopyable
             end                
         
 
+            separate_network_and_edge_tests = true;
             if isequal(separate_network_and_edge_tests, false)
                 [permuted_edge_test_results, permuted_network_test_results] = obj.runEdgeAndNetPerm(edge_input_struct,...
                     net_input_struct, network_atlas, nonpermuted_edge_test_results, num_perms, perm_seed);
@@ -109,6 +110,35 @@ classdef TestPool < nla.DeepCopyable
                 
             end
         
+        end
+        
+        function result = runPermFromSavedEdgePerms(obj, edge_input_struct, net_input_struct, network_atlas, ...
+                nonpermuted_edge_test_results, nonpermuted_network_test_results, permuted_edge_test_results)
+            % Designed so that you can generate the
+            % permuted_edge_test_results once via
+            % permuted_edge_test_results = obj.runEdgeTestPerm(edge_input_struct, num_perms);
+            % and then call this function to get the net results.
+            
+            permuted_network_test_results = obj.runNetTestsPerm(net_input_struct, network_atlas, permuted_edge_test_results);
+            
+            
+            ranked_permuted_network_test_results = obj.collateNetworkPermutationResults(nonpermuted_edge_test_results, network_atlas,...
+                    nonpermuted_network_test_results, permuted_network_test_results, net_input_struct);
+
+            result = nla.ResultPool(edge_input_struct, net_input_struct, network_atlas, nonpermuted_edge_test_results,...
+                    nonpermuted_network_test_results, permuted_edge_test_results, ranked_permuted_network_test_results);
+            
+            
+        end
+        
+        function result = runPermFromSavedEdgeAndNetPerms(obj, edge_input_struct, net_input_struct, network_atlas, ...
+                nonpermuted_edge_test_results, nonpermuted_network_test_results, permuted_edge_test_results, permuted_network_test_results)
+            
+            ranked_permuted_network_test_results = obj.collateNetworkPermutationResults(nonpermuted_edge_test_results, network_atlas,...
+                    nonpermuted_network_test_results, permuted_network_test_results, net_input_struct);
+
+            result = nla.ResultPool(edge_input_struct, net_input_struct, network_atlas, nonpermuted_edge_test_results,...
+                    nonpermuted_network_test_results, permuted_edge_test_results, ranked_permuted_network_test_results);
         end
         
         function ranked_results = collateNetworkPermutationResults(obj, nonpermuted_edge_test_results, network_atlas, nonpermuted_network_test_results,...
